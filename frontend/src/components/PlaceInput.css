@@ -37,11 +37,10 @@
 }
 
 .place-label {
-  font-size: 11px;
+  font-family: var(--font-display);
+  font-size: 12px;
   font-weight: 650;
   color: var(--color-ink-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .place-input-field {
@@ -109,6 +108,60 @@
 
 .place-clear-btn:active {
   transform: scale(0.96);
+}
+
+.place-locate-btn {
+  flex-shrink: 0;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition-property: background, color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.place-locate-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.place-locate-btn:hover:not(:disabled) {
+  background: var(--color-primary-light);
+}
+
+.place-locate-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.place-locate-btn:disabled {
+  cursor: progress;
+}
+
+.place-locate-btn.is-busy {
+  animation: place-locate-pulse 1s ease-in-out infinite;
+}
+
+@keyframes place-locate-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-locate-btn.is-busy {
+    animation: none;
+    opacity: 0.5;
+  }
 }
 
 .place-spinner {

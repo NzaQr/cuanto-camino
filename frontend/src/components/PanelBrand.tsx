@@ -8,7 +8,7 @@ interface PanelBrandProps {
   titleId?: string;
 }
 
-/** App icon, title and subtitle. Shared by the desktop card header and the mobile sheet. */
+/** App icon and title. Shared by the desktop card header and the mobile sheet. */
 function PanelBrand({ heading = false, titleId }: PanelBrandProps) {
   const Title = heading ? 'h2' : 'span';
   return (
@@ -20,7 +20,6 @@ function PanelBrand({ heading = false, titleId }: PanelBrandProps) {
         <Title className="panel-title" id={titleId}>
           Cuánto Camino
         </Title>
-        <span className="panel-subtitle">Encontrá tu línea</span>
       </span>
     </>
   );

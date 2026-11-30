@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Alert02Icon,
@@ -26,6 +26,9 @@ interface SearchPanelProps {
   onSetDest: (place: Place) => void;
   onClearOrigin: () => void;
   onClearDest: () => void;
+  onLocateOrigin: () => void;
+  locatingOrigin: boolean;
+  originLocateError: string | null;
   onWalkUnitChange: (unit: WalkUnit) => void;
   onOriginBudgetChange: (value: number) => void;
   onDestBudgetChange: (value: number) => void;
@@ -40,7 +43,8 @@ interface SearchPanelProps {
   canSave: boolean;
   savedName: string | null;
   suggestedName: string;
-  onSave: (name: string) => void;
+  /** `from` is where the save form was, so the save can fly from there. */
+  onSave: (name: string, from: DOMRect | null) => void;
 }
 
 function SearchPanel({
@@ -54,6 +58,9 @@ function SearchPanel({
   onSetDest,
   onClearOrigin,
   onClearDest,
+  onLocateOrigin,
+  locatingOrigin,
+  originLocateError,
   onWalkUnitChange,
   onOriginBudgetChange,
   onDestBudgetChange,
@@ -95,6 +102,7 @@ function SearchPanel({
   );
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
+  const saveFormRef = useRef<HTMLDivElement>(null);
 
   // Close the name form when the points change or the search gets saved.
   useEffect(() => {
@@ -109,7 +117,7 @@ function SearchPanel({
   function submitSave() {
     const name = saveName.trim();
     if (!name) return;
-    onSave(name);
+    onSave(name, saveFormRef.current?.getBoundingClientRect() ?? null);
     setSaveOpen(false);
   }
 
@@ -139,6 +147,8 @@ function SearchPanel({
             placeholder="Buscar dirección de origen..."
             onSelect={onSetOrigin}
             onClear={onClearOrigin}
+            onLocate={onLocateOrigin}
+            locating={locatingOrigin}
           />
           <div className="divider-line" />
           <PlaceInput
@@ -151,9 +161,11 @@ function SearchPanel({
           />
         </div>
 
-        <p className="map-tip">
-          También podés hacer clic en el mapa para marcar los puntos.
-        </p>
+        {originLocateError ? (
+          <p className="map-tip map-tip--error" role="status">
+            {originLocateError}
+          </p>
+        ) : null}
 
         <div className="radius-section">
           <div className="radius-options">
@@ -281,7 +293,7 @@ function SearchPanel({
       </form>
 
       {saveOpen && canSave && !savedName ? (
-        <div className="save-form">
+        <div className="save-form" ref={saveFormRef}>
           <label className="save-form-label" htmlFor="save-search-name">
             Nombre para esta búsqueda
           </label>

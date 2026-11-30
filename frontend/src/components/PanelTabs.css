@@ -1,0 +1,108 @@
+/* "Buscar | Guardadas" segmented tabs */
+.panel-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 12px var(--space-md) 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.panel-tabs-pill {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: var(--color-surface-elevated);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 0 0 1px var(--color-border-light);
+  transition: transform 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.panel-tabs[data-active='saved'] .panel-tabs-pill {
+  transform: translateX(100%);
+}
+
+.panel-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.panel-tab:hover {
+  color: var(--color-ink-secondary);
+}
+
+.panel-tab[aria-selected='true'] {
+  color: var(--color-ink);
+}
+
+.panel-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* inline-block so the spring scale applies; the origin keeps it centred */
+.panel-tab-label {
+  display: inline-block;
+  transform-origin: center;
+}
+
+/* Stage: the active view is in the flow, the other one is on top of it.
+   `clip` (not `hidden`) keeps sticky children working inside the views. */
+.panel-stage {
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+/* Fade-through: the old view is gone before the new one shows, so the two
+   never overlap. The new view waits for it, then fades and settles in. */
+.panel-view {
+  transition:
+    opacity 210ms cubic-bezier(0.2, 0, 0, 1) 90ms,
+    transform 320ms cubic-bezier(0.2, 0, 0, 1) 40ms,
+    visibility 0s;
+}
+
+.panel-view.is-off {
+  position: absolute;
+  inset: 0 0 auto 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 90ms cubic-bezier(0.4, 0, 1, 1),
+    transform 200ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s 200ms;
+}
+
+/* Each view leaves toward its own tab: search to the left, saved to the right. */
+.panel-view--search.is-off {
+  transform: translateX(-16px);
+}
+
+.panel-view--saved.is-off {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-view,
+  .panel-view.is-off {
+    transform: none;
+    transition-duration: 0s;
+  }
+  .panel-tabs-pill {
+    transition: none;
+  }
+}

@@ -19,7 +19,6 @@ const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
 app.use(express.json());
 
-// Health check
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, walkProvider: walk.providerName });
 });
@@ -39,7 +38,6 @@ app.get('/api/stops', (req, res) => {
   res.json({ data: stops });
 });
 
-// POST /api/routes
 app.post('/api/routes', async (req, res) => {
   const {
     origin, destination,

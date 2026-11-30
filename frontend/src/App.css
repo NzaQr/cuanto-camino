@@ -41,7 +41,6 @@
   border-radius: 2px;
 }
 
-/* Map interaction hint */
 .map-hint {
   position: absolute;
   bottom: var(--space-lg);

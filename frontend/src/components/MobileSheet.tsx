@@ -1,6 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ChevronDownIcon, ChevronUpIcon } from '@hugeicons/core-free-icons';
 import type { BottomSheet } from '@magic-spells/bottom-sheet';
 import type { DialogPanel } from '@magic-spells/dialog-panel';
 import PanelBrand from './PanelBrand.tsx';
@@ -152,9 +150,6 @@ function MobileSheet({ open, onOpenChange, children }: MobileSheetProps) {
       >
         <span className="sheet-grabber" aria-hidden="true" />
         <PanelBrand />
-        <span className="sheet-chevron" aria-hidden="true">
-          <HugeiconsIcon icon={ChevronUpIcon} size={16} color="currentColor" strokeWidth={1.75} />
-        </span>
       </button>
 
       <dialog-panel ref={panelRef} class="sheet-panel">
@@ -172,9 +167,7 @@ function MobileSheet({ open, onOpenChange, children }: MobileSheetProps) {
                 className="sheet-close"
                 data-action-hide-dialog=""
                 aria-label="Cerrar menú"
-              >
-                <HugeiconsIcon icon={ChevronDownIcon} size={16} color="currentColor" strokeWidth={1.75} />
-              </button>
+              />
             </bottom-sheet-header>
             <bottom-sheet-content ref={contentRef} class="sheet-content">
               {children}

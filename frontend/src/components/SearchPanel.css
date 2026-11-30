@@ -36,7 +36,10 @@
   text-wrap: pretty;
 }
 
-/* Radius */
+.map-tip--error {
+  color: var(--color-danger);
+}
+
 .radius-section {
   display: flex;
   flex-direction: column;
@@ -166,7 +169,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Actions */
 .action-row {
   display: flex;
   gap: var(--space-sm);
@@ -251,10 +253,6 @@
     max-height: none;
   }
 
-  .map-tip {
-    display: none;
-  }
-
   .panel-body {
     gap: var(--space-md);
     padding: 12px 12px var(--space-md);
@@ -291,7 +289,6 @@
   }
 }
 
-/* Feedback */
 .feedback {
   display: flex;
   align-items: flex-start;
@@ -475,11 +472,9 @@
 }
 
 .save-form-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--color-ink-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .save-form-row {

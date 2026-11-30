@@ -110,7 +110,7 @@ function readFix(fix: GeolocationPosition, prev: FixMemory | null): UserPosition
   return { ...here, accuracy: coords.accuracy, speed, heading, riding };
 }
 
-function errorMessage(err: GeolocationPositionError): string {
+export function errorMessage(err: GeolocationPositionError): string {
   if (err.code === err.PERMISSION_DENIED) return 'Sin permiso para usar tu ubicación';
   if (err.code === err.POSITION_UNAVAILABLE) return 'No se pudo obtener tu ubicación';
   return 'La ubicación tardó demasiado';

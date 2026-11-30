@@ -1,7 +1,7 @@
 import React, { useReducer, useEffect, useRef, useCallback, useId, useState, useSyncExternalStore } from 'react';
 import ReactDOM from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Location01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
+import { Location01Icon, Cancel01Icon, Gps01Icon } from '@hugeicons/core-free-icons';
 import type { Place } from '../types.ts';
 import './PlaceInput.css';
 
@@ -186,9 +186,21 @@ interface PlaceInputProps {
   placeholder: string;
   onSelect: (place: Place) => void;
   onClear: () => void;
+  /** When given, a button sets this point to the device position. */
+  onLocate?: () => void;
+  locating?: boolean;
 }
 
-function PlaceInput({ label, color, value, placeholder, onSelect, onClear }: PlaceInputProps) {
+function PlaceInput({
+  label,
+  color,
+  value,
+  placeholder,
+  onSelect,
+  onClear,
+  onLocate,
+  locating = false,
+}: PlaceInputProps) {
   const id = useId();
   const listboxId = `${id}-listbox`;
   const optionIdPrefix = `${id}-option`;
@@ -327,6 +339,18 @@ function PlaceInput({ label, color, value, placeholder, onSelect, onClear }: Pla
                 aria-label="Limpiar"
               >
                 <HugeiconsIcon icon={Cancel01Icon} size={12} color="currentColor" strokeWidth={1.75} />
+              </button>
+            ) : null}
+            {onLocate ? (
+              <button
+                type="button"
+                className={`place-locate-btn${locating ? ' is-busy' : ''}`}
+                onClick={onLocate}
+                disabled={locating}
+                aria-label={locating ? 'Buscando tu ubicación' : `Usar mi ubicación como ${label.toLowerCase()}`}
+                title={locating ? 'Buscando tu ubicación' : `Usar mi ubicación como ${label.toLowerCase()}`}
+              >
+                <HugeiconsIcon icon={Gps01Icon} size={16} color="currentColor" strokeWidth={1.75} />
               </button>
             ) : null}
           </div>

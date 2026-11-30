@@ -1,4 +1,4 @@
-import React, { useReducer, useCallback, lazy, Suspense } from 'react';
+import React, { useReducer, useCallback, useRef, useState, lazy, Suspense } from 'react';
 import MapView from './components/MapView.tsx';
 import SearchPanel from './components/SearchPanel.tsx';
 import PanelBrand from './components/PanelBrand.tsx';
@@ -6,7 +6,9 @@ import MobileSheet from './components/MobileSheet.tsx';
 import { useRouteSearch } from './hooks/useRouteSearch.ts';
 import { useMediaQuery, MOBILE_MQ } from './hooks/useMediaQuery.ts';
 import { useSavedSearches } from './hooks/useSavedSearches.ts';
-import SavedSearches from './components/SavedSearches.tsx';
+import { useLocateOnce } from './hooks/useLocateOnce.ts';
+import SavedSearches, { flySavedSearch } from './components/SavedSearches.tsx';
+import PanelTabs, { type PanelView } from './components/PanelTabs.tsx';
 import InstallPrompt from './components/InstallPrompt.tsx';
 import { findMatchingSearch, suggestName } from './storage/savedSearches.ts';
 import { loadWalkUnit, persistWalkUnit } from './storage/walkUnit.ts';
@@ -206,6 +208,16 @@ function App() {
     dispatch({ type: 'SET_DEST', place });
   }, []);
 
+  const {
+    locate: locateOrigin,
+    locating: locatingOrigin,
+    error: originLocateError,
+  } = useLocateOnce(
+    useCallback((latlng: LatLng, address: string | null) => {
+      dispatch({ type: 'SET_ORIGIN', place: { ...latlng, displayName: address ?? coordLabel(latlng) } });
+    }, []),
+  );
+
   const handleClearOrigin = useCallback(() => {
     dispatch({ type: 'CLEAR_ORIGIN' });
     resetSearch();
@@ -240,12 +252,10 @@ function App() {
 
   const handleApplySuggestion = useCallback(() => {
     if (!suggestion) return;
-    // Update walk budgets to the suggested values
     dispatch({ type: 'SET_ORIGIN_BUDGET', value: suggestion.originBudget });
     if (!linkedWalk) {
       dispatch({ type: 'SET_DEST_BUDGET', value: suggestion.destBudget });
     }
-    // Trigger a new search with the new budgets
     if (origin && destination) {
       dispatch({ type: 'CLEAR_SELECTED_LINE' });
       search({
@@ -264,6 +274,8 @@ function App() {
 
   const { searches: savedSearches, add: addSaved, rename: renameSaved, remove: removeSaved } =
     useSavedSearches();
+  const [panelView, setPanelView] = useState<PanelView>('search');
+  const savedLabelRef = useRef<HTMLSpanElement>(null);
 
   const canSave = Boolean(origin && destination);
   const activeSaved =
@@ -272,9 +284,9 @@ function App() {
       : undefined;
 
   const handleSaveSearch = useCallback(
-    (name: string) => {
+    (name: string, from: DOMRect | null) => {
       if (!origin || !destination) return;
-      addSaved({
+      const entry = addSaved({
         name,
         origin,
         originName,
@@ -285,12 +297,15 @@ function App() {
         destBudget,
         linkedWalk,
       });
+      if (entry && from && savedLabelRef.current) flySavedSearch(entry, from, savedLabelRef.current);
     },
     [origin, destination, originName, destName, walkUnit, originBudget, destBudget, linkedWalk, addSaved],
   );
 
   const handleLoadSaved = useCallback(
     (saved: SavedSearch) => {
+      // Back to the search, where the results show.
+      setPanelView('search');
       dispatch({ type: 'LOAD_SAVED', saved });
       search({
         origin: saved.origin,
@@ -303,58 +318,77 @@ function App() {
     [search],
   );
 
+  const searchPanel = (
+    <SearchPanel
+      originName={originName}
+      destName={destName}
+      walkUnit={walkUnit}
+      originBudget={originBudget}
+      destBudget={destBudget}
+      linkedWalk={linkedWalk}
+      onSetOrigin={handleSetOrigin}
+      onSetDest={handleSetDest}
+      onClearOrigin={handleClearOrigin}
+      onClearDest={handleClearDest}
+      onLocateOrigin={locateOrigin}
+      locatingOrigin={locatingOrigin}
+      originLocateError={originLocateError}
+      onWalkUnitChange={(unit) => {
+        // Only an explicit pick in the toggle is a preference. A saved
+        // search that loads its own unit does not change it.
+        persistWalkUnit(unit);
+        dispatch({ type: 'SET_WALK_UNIT', unit });
+      }}
+      onOriginBudgetChange={(value) => dispatch({ type: 'SET_ORIGIN_BUDGET', value })}
+      onDestBudgetChange={(value) => dispatch({ type: 'SET_DEST_BUDGET', value })}
+      onLinkedWalkChange={(checked) => dispatch({ type: 'TOGGLE_LINKED_WALK', checked })}
+      onSearch={handleSearch}
+      onReset={handleReset}
+      loading={loading}
+      error={error}
+      routeCount={routeCount}
+      suggestion={suggestion}
+      onApplySuggestion={handleApplySuggestion}
+      canSave={canSave}
+      savedName={activeSaved?.name ?? null}
+      suggestedName={suggestName(originName, destName)}
+      onSave={handleSaveSearch}
+    />
+  );
+
+  const results =
+    routes && routes.length > 0 ? (
+      <Suspense fallback={null}>
+        <RouteResults
+          routes={routes}
+          selectedLine={selectedLine}
+          onSelectLine={handleSelectLine}
+        />
+      </Suspense>
+    ) : null;
+
   const panelContent = (
     <>
-      <SearchPanel
-        originName={originName}
-        destName={destName}
-        walkUnit={walkUnit}
-        originBudget={originBudget}
-        destBudget={destBudget}
-        linkedWalk={linkedWalk}
-        onSetOrigin={handleSetOrigin}
-        onSetDest={handleSetDest}
-        onClearOrigin={handleClearOrigin}
-        onClearDest={handleClearDest}
-        onWalkUnitChange={(unit) => {
-          // Only an explicit pick in the toggle is a preference. A saved
-          // search that loads its own unit does not change it.
-          persistWalkUnit(unit);
-          dispatch({ type: 'SET_WALK_UNIT', unit });
-        }}
-        onOriginBudgetChange={(value) => dispatch({ type: 'SET_ORIGIN_BUDGET', value })}
-        onDestBudgetChange={(value) => dispatch({ type: 'SET_DEST_BUDGET', value })}
-        onLinkedWalkChange={(checked) => dispatch({ type: 'TOGGLE_LINKED_WALK', checked })}
-        onSearch={handleSearch}
-        onReset={handleReset}
-        loading={loading}
-        error={error}
-        routeCount={routeCount}
-        suggestion={suggestion}
-        onApplySuggestion={handleApplySuggestion}
-        canSave={canSave}
-        savedName={activeSaved?.name ?? null}
-        suggestedName={suggestName(originName, destName)}
-        onSave={handleSaveSearch}
-      />
-
-      <SavedSearches
-        searches={savedSearches}
-        activeId={activeSaved?.id ?? null}
-        onLoad={handleLoadSaved}
-        onRename={renameSaved}
-        onRemove={removeSaved}
-      />
-
-      {routes && routes.length > 0 ? (
-        <Suspense fallback={null}>
-          <RouteResults
-            routes={routes}
-            selectedLine={selectedLine}
-            onSelectLine={handleSelectLine}
+      <PanelTabs
+        view={panelView}
+        onViewChange={setPanelView}
+        savedLabelRef={savedLabelRef}
+        search={
+          <>
+            {searchPanel}
+            {results}
+          </>
+        }
+        saved={
+          <SavedSearches
+            searches={savedSearches}
+            activeId={activeSaved?.id ?? null}
+            onLoad={handleLoadSaved}
+            onRename={renameSaved}
+            onRemove={removeSaved}
           />
-        </Suspense>
-      ) : null}
+        }
+      />
 
       <InstallPrompt />
     </>
@@ -404,6 +438,7 @@ function App() {
       ) : null}
     </div>
   );
+
 }
 
 export default App;

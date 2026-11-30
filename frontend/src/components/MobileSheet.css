@@ -45,34 +45,16 @@
   pointer-events: none;
 }
 
-.sheet-chevron,
+/* No icon on screen: drag down, a backdrop tap or Escape close the sheet.
+   The button stays for screen readers. */
 .sheet-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-xs);
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 1;
-}
-
-.sheet-close::after {
-  content: "";
   position: absolute;
-  inset: -6px;
-}
-
-.sheet-close:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.sheet-close:focus-visible {
-  box-shadow: 0 0 0 2px white;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---- Open state: the @magic-spells sheet ---- */

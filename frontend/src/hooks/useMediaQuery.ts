@@ -10,7 +10,6 @@ function subscribe(query: string, onChange: () => void): () => void {
   return () => mq.removeEventListener('change', onChange);
 }
 
-/** True while the media query matches. Re-renders when it changes. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => subscribe(query, onChange),

@@ -180,7 +180,6 @@ async function main() {
 
   const db = createDb(DB_PATH);
 
-  // Clear existing data for a fresh import
   db.exec('DELETE FROM route_stops');
   db.exec('DELETE FROM shapes');
   db.exec('DELETE FROM trips');

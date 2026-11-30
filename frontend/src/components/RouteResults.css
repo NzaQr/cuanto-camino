@@ -14,11 +14,10 @@
 }
 
 .results-count {
+  font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
   color: var(--color-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -69,6 +68,7 @@
 }
 
 .route-line-badge {
+  font-family: var(--font-display);
   min-width: 44px;
   height: 44px;
   display: flex;

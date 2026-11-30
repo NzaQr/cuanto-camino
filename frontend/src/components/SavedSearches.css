@@ -1,149 +1,246 @@
-.saved-searches {
-  border-top: 1px solid var(--color-border-light);
-}
-
-.saved-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: var(--hit-min);
-  padding: 10px var(--space-md);
-  background: var(--color-surface-2);
-  color: var(--color-primary);
-  border-radius: 0;
-  text-align: left;
-}
-
-.saved-header:hover {
-  background: var(--color-primary-light);
-}
-
-.saved-header:focus-visible {
-  outline: none;
-  box-shadow: inset var(--focus-ring);
-}
-
-.saved-title {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.saved-count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--color-surface-elevated);
-  box-shadow: 0 0 0 1px var(--color-border);
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.saved-chevron {
-  margin-left: auto;
-  display: flex;
-  color: var(--color-ink-muted);
+/* "Guardadas" view: search box + horizontal deck of cards */
+.saved-view {
+  padding: 8px 0 var(--space-md);
 }
 
 .saved-empty {
-  padding: 12px var(--space-md) 14px;
+  margin: 8px var(--space-md) 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
   font-size: 13px;
+  color: var(--color-ink-secondary);
   line-height: 1.45;
-  color: var(--color-ink-muted);
   text-wrap: pretty;
 }
 
-.saved-list {
-  list-style: none;
+.saved-search {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
-  background: var(--color-border-light);
-  border-top: 1px solid var(--color-border-light);
+  align-items: center;
+  gap: 8px;
+  margin: 0 var(--space-md);
+  padding: 0 6px 0 12px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  box-shadow: 0 0 0 1px var(--color-border);
+  color: var(--color-ink-muted);
+  transition: box-shadow var(--transition-fast);
 }
 
-.saved-item {
-  display: flex;
-  align-items: stretch;
-  background: var(--color-surface);
-  border-left: 3px solid transparent;
-  transition-property: background, border-color;
-  transition-duration: 150ms;
-  transition-timing-function: var(--ease-out);
+.saved-search:focus-within {
+  box-shadow: 0 0 0 1px var(--color-border), 0 0 0 4px var(--color-primary-light),
+    0 0 0 1.5px var(--color-ink-muted);
 }
 
-.saved-item.is-active {
-  background: var(--color-primary-light);
-  border-left-color: var(--color-primary);
-}
-
-.saved-main {
+.saved-search input {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 8px 10px var(--space-md);
+  height: 100%;
+  border: 0;
+  outline: 0;
   background: transparent;
-  border-radius: 0;
-  text-align: left;
-  min-height: 64px;
+  font: inherit;
+  /* ≥16px prevents iOS Safari input zoom */
+  font-size: 16px;
+  color: var(--color-ink);
 }
 
-.saved-main:hover {
+.saved-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.saved-search-clear {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  color: var(--color-ink-muted);
+}
+
+.saved-search-clear:hover {
   background: var(--color-surface-2);
+  color: var(--color-ink);
 }
 
-.saved-item.is-active .saved-main:hover {
-  background: transparent;
+/* ---- Deck ----
+   Five rows shared by every card through subgrid: sketch, name, places, walk,
+   actions. A long name in one card makes that row taller in all of them, so
+   addresses, chips and buttons stay on the same line across the deck. */
+.saved-deck {
+  --card-gap: 12px;
+  list-style: none;
+  margin: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(84%, 300px);
+  grid-template-rows: repeat(5, auto);
+  column-gap: var(--card-gap);
+  row-gap: 0;
+  padding: 12px var(--space-md) 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-md);
+  scrollbar-width: none;
 }
 
-.saved-main:focus-visible {
-  outline: none;
-  box-shadow: inset var(--focus-ring);
+.saved-deck::-webkit-scrollbar {
+  display: none;
+}
+
+@media (pointer: fine) {
+  .saved-deck {
+    cursor: grab;
+  }
+}
+
+/* Set by script during a drag or a settle animation: snapping off. */
+.saved-deck.is-free {
+  scroll-snap-type: none;
+}
+
+.saved-deck.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.saved-deck.is-dragging .saved-card {
+  pointer-events: none;
+}
+
+.saved-card {
+  grid-row: span 5;
+  display: grid;
+  grid-template-rows: subgrid;
+  scroll-snap-align: start;
+  min-width: 0;
+  padding: 0 14px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elevated);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 0 0 1px var(--color-border);
+  overflow: hidden;
+  cursor: auto;
+  transition: box-shadow var(--transition-fast);
+}
+
+.saved-card.is-active {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 0 0 2px var(--color-primary);
+}
+
+.saved-sketch {
+  display: block;
+  width: calc(100% + 28px);
+  height: 80px;
+  margin: 0 -14px 12px;
+  background-color: #eef0f2;
+  background-image:
+    linear-gradient(rgba(23, 23, 23, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 23, 23, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.saved-sketch-line {
+  fill: none;
+  stroke: var(--color-route);
+  stroke-width: 3;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.saved-sketch-dot {
+  stroke: white;
+  stroke-width: 2.5;
+}
+
+.saved-sketch-dot.origin {
+  fill: var(--color-origin);
+}
+
+.saved-sketch-dot.dest {
+  fill: var(--color-destination);
+}
+
+/* Row 2: name, up to two lines */
+.saved-card-name {
+  min-width: 0;
+  padding-bottom: 6px;
 }
 
 .saved-name {
-  font-size: 14px;
-  font-weight: 650;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
-.saved-route {
+.saved-edit-row {
   display: flex;
-  align-items: center;
-  gap: 5px;
+  gap: 6px;
+}
+
+.saved-edit-input {
+  flex: 1;
   min-width: 0;
-  font-size: 12px;
-  color: var(--color-ink-secondary);
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  /* ≥16px prevents iOS Safari input zoom */
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--color-ink);
+}
+
+.saved-edit-input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--color-primary);
+}
+
+/* Row 3: one line per place, cut with an ellipsis */
+.saved-places {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
 }
 
 .saved-place {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-ink-secondary);
 }
 
-.saved-arrow {
-  color: var(--color-ink-muted);
-  flex-shrink: 0;
+.saved-place-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .saved-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -156,40 +253,66 @@
   background: var(--color-destination);
 }
 
+/* Row 4 */
 .saved-meta {
-  font-size: 11px;
-  color: var(--color-ink-muted);
-  font-variant-numeric: tabular-nums;
+  padding-top: 10px;
 }
 
+.saved-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+}
+
+/* Row 5: always at the bottom of the card */
 .saved-actions {
   display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 8px 0 0;
-  flex-shrink: 0;
+  align-items: end;
+  gap: 6px;
+  padding-top: 12px;
+}
+
+.saved-load {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: white;
+  font-weight: 600;
+}
+
+.saved-load:hover {
+  background: var(--color-action-hover);
+}
+
+.saved-load:focus-visible,
+.saved-icon-btn:focus-visible,
+.saved-confirm-delete:focus-visible,
+.saved-nav-btn:focus-visible,
+.saved-search-clear:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .saved-icon-btn {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-ink-muted);
-}
-
-.saved-icon-btn::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
+  background: var(--color-surface-2);
+  color: var(--color-ink-secondary);
 }
 
 .saved-icon-btn:hover {
-  background: var(--color-surface-2);
+  background: var(--color-primary-light);
   color: var(--color-ink);
 }
 
@@ -199,64 +322,102 @@
 }
 
 .saved-icon-btn.confirm {
-  color: var(--color-success);
-}
-
-.saved-icon-btn:active {
-  transform: scale(0.94);
+  background: var(--color-primary);
+  color: white;
 }
 
 .saved-confirm-delete {
-  min-height: 36px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 10px;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
   background: var(--color-danger);
   color: white;
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
-  animation: feedback-in 160ms var(--ease-out) both;
 }
 
 .saved-confirm-delete:hover {
   background: #b91c1c;
 }
 
-.saved-item.is-editing {
-  padding: 10px 8px 10px var(--space-md);
-}
-
-.saved-edit-row {
+/* ---- Arrows and progress ---- */
+.saved-nav {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
+  padding: 6px var(--space-md) 0;
 }
 
-.saved-edit-input {
-  flex: 1;
-  min-width: 0;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: var(--radius-sm);
+.saved-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 999px;
   background: var(--color-surface-elevated);
-  box-shadow: var(--shadow-sm);
-  /* ≥16px prevents iOS Safari input zoom */
-  font-size: 16px;
-  font-weight: 500;
-  font-family: inherit;
+  box-shadow: 0 0 0 1px var(--color-border);
   color: var(--color-ink);
 }
 
-.saved-edit-input:focus {
-  outline: none;
-  box-shadow: var(--focus-ring);
+.saved-nav-btn:hover:not(:disabled) {
+  background: var(--color-surface-2);
 }
 
-@media (max-width: 640px) {
-  .saved-icon-btn {
-    width: 40px;
-    height: 40px;
-  }
+.saved-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.saved-thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--color-ink-muted);
+}
+
+/* ---- Save flight ghost (lives in <body> or the sheet <dialog>) ---- */
+.saved-ghost {
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  color: var(--color-ink);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  font-family: var(--font-body);
+}
+
+.saved-ghost-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-ghost-route {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.saved-ghost-route span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-ghost-route .saved-dot.dest {
+  margin-left: 4px;
 }

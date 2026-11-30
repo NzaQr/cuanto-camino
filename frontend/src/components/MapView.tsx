@@ -213,6 +213,16 @@ interface FitBoundsProps {
   selectedRoute: FoundRoute | null;
 }
 
+/** True when the point is out of view or something on top of the map hides it. */
+function isHiddenOnMap(map: L.Map, point: LatLng): boolean {
+  if (!map.getBounds().contains([point.lat, point.lng])) return true;
+  const container = map.getContainer();
+  const rect = container.getBoundingClientRect();
+  const p = map.latLngToContainerPoint([point.lat, point.lng]);
+  const top = document.elementFromPoint(rect.left + p.x, rect.top + p.y);
+  return top !== null && !container.contains(top);
+}
+
 function FitBounds({ origin, destination, selectedRoute }: FitBoundsProps) {
   const map = useMap();
 
@@ -230,6 +240,12 @@ function FitBounds({ origin, destination, selectedRoute }: FitBoundsProps) {
       );
       // fitBounds can leave SVG overlays one frame stale on first pairing
       requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+    } else if (origin && isHiddenOnMap(map, origin)) {
+      // Origin from an address or "use my location" can be off screen
+      // or under the panel.
+      map.flyTo([origin.lat, origin.lng], Math.max(map.getZoom(), 15), {
+        duration: 0.8,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRoute?.line, origin, destination]);
