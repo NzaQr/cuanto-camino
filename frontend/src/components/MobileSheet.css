@@ -119,3 +119,15 @@
 .sheet-panel[data-animating] .sheet-content {
   overflow: hidden;
 }
+
+/* Search running or answered: the sheet keeps its full height, so the
+   answer fills space that is already there instead of pushing the sheet up
+   a second after the tap. See `expanded` in MobileSheet. */
+.sheet-panel[data-expanded] > dialog {
+  height: var(--bs-panel-max-height);
+}
+
+.sheet-panel[data-expanded] bottom-sheet {
+  flex: 1;
+  min-height: 0;
+}

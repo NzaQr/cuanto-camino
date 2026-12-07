@@ -14,6 +14,8 @@ import { findMatchingSearch, suggestName } from './storage/savedSearches.ts';
 import { loadWalkUnit, persistWalkUnit } from './storage/walkUnit.ts';
 import type { LatLng, Place, SavedSearch, WalkUnit } from './types.ts';
 import { WALK_LIMITS, convertBudget } from './walk.ts';
+import { devFixture } from './dev/fixtures.ts';
+import DevDataToggle from './dev/DevDataToggle.tsx';
 import './App.css';
 
 const RouteResults = lazy(() => import('./components/RouteResults.tsx'));
@@ -167,7 +169,13 @@ function appReducer(state: AppState, action: AppAction): AppState {
 }
 
 function App() {
-  const [state, dispatch] = useReducer(appReducer, undefined, () => createInitialState(loadWalkUnit()));
+  const [state, dispatch] = useReducer(appReducer, undefined, () => {
+    const initial = createInitialState(loadWalkUnit());
+    const fixture = import.meta.env.DEV ? devFixture() : null;
+    if (!fixture) return initial;
+    const { origin, destination, originName, destName, unit, originBudget, destBudget, linkedWalk } = fixture;
+    return { ...initial, origin, destination, originName, destName, walkUnit: unit, originBudget, destBudget, linkedWalk };
+  });
   const {
     origin,
     destination,
@@ -390,12 +398,13 @@ function App() {
         }
       />
 
-      <InstallPrompt />
+      <InstallPrompt hold={isMobile && panelOpen} />
     </>
   );
 
   return (
     <div className="app">
+      <div className="status-scrim" aria-hidden="true" />
       <div className="map-container">
         <MapView
           origin={origin}
@@ -414,7 +423,11 @@ function App() {
       </div>
 
       {isMobile ? (
-        <MobileSheet open={panelOpen} onOpenChange={setPanelOpen}>
+        <MobileSheet
+          open={panelOpen}
+          expanded={loading || routes !== null || error !== null}
+          onOpenChange={setPanelOpen}
+        >
           {panelContent}
         </MobileSheet>
       ) : (
@@ -436,6 +449,8 @@ function App() {
           Ahora indicá el <strong>destino</strong>
         </div>
       ) : null}
+
+      {import.meta.env.DEV ? <DevDataToggle /> : null}
     </div>
   );
 

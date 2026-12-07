@@ -7,7 +7,9 @@ import './PanelTabs.css';
 export type PanelView = 'search' | 'saved';
 
 const VIEWS: PanelView[] = ['search', 'saved'];
-const HEIGHT_MS = 300;
+const HEIGHT_MS = 240;
+/** --ease-out in index.css. WAAPI cannot read a CSS variable. */
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 interface PanelTabsProps {
   view: PanelView;
@@ -28,7 +30,10 @@ interface PanelTabsProps {
  * sheet) grows or shrinks smoothly instead of jumping.
  */
 function PanelTabs({ view, onViewChange, search, saved, savedLabelRef }: PanelTabsProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  /** The last switch came from the keyboard: it changes with no motion. */
+  const instant = useRef(false);
   const lastHeight = useRef<number | null>(null);
   const tabRefs = useRef<Record<PanelView, HTMLButtonElement | null>>({ search: null, saved: null });
 
@@ -51,19 +56,42 @@ function PanelTabs({ view, onViewChange, search, saved, savedLabelRef }: PanelTa
     if (!stage || from === null) return;
     const to = stage.offsetHeight;
     lastHeight.current = to;
+    const root = rootRef.current;
+    if (instant.current && root) {
+      // `data-instant` turns the CSS transitions off. The offsetHeight read
+      // above has already applied the new view with it on, so removing it on
+      // the next frame starts no transition.
+      instant.current = false;
+      stage.getAnimations().forEach((a) => a.cancel());
+      requestAnimationFrame(() => root.removeAttribute('data-instant'));
+      return;
+    }
     if (from === to || prefersReducedMotion()) return;
     stage.getAnimations().forEach((a) => a.cancel());
     stage.animate([{ height: `${from}px` }, { height: `${to}px` }], {
       duration: HEIGHT_MS,
-      easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      easing: EASE_OUT,
     });
   }, [view]);
+
+  /**
+   * Keyboard switches (arrow keys, and Enter or Space on a tab) happen with no
+   * motion: keyboard actions repeat, and an animation makes them feel slow.
+   */
+  function select(next: PanelView, fromKeyboard: boolean) {
+    if (next === view) return;
+    if (fromKeyboard) {
+      instant.current = true;
+      rootRef.current?.setAttribute('data-instant', '');
+    }
+    onViewChange(next);
+  }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
     const next = VIEWS[(VIEWS.indexOf(view) + (e.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length];
-    onViewChange(next);
+    select(next, true);
     tabRefs.current[next]?.focus();
   }
 
@@ -79,7 +107,8 @@ function PanelTabs({ view, onViewChange, search, saved, savedLabelRef }: PanelTa
       aria-selected={view === v}
       tabIndex={view === v ? 0 : -1}
       className="panel-tab"
-      onClick={() => onViewChange(v)}
+      // detail is 0 for a click made with Enter or Space.
+      onClick={(e) => select(v, e.detail === 0)}
     >
       <HugeiconsIcon icon={icon} size={16} color="currentColor" strokeWidth={1.75} />
       <span className="panel-tab-label" ref={labelRef}>
@@ -104,7 +133,7 @@ function PanelTabs({ view, onViewChange, search, saved, savedLabelRef }: PanelTa
   };
 
   return (
-    <div className="panel-tabs-root">
+    <div className="panel-tabs-root" ref={rootRef}>
       <div className="panel-tabs" role="tablist" aria-label="Secciones" data-active={view} onKeyDown={handleKeyDown}>
         <span className="panel-tabs-pill" aria-hidden="true" />
         {tab('search', 'Buscar', Search01Icon)}

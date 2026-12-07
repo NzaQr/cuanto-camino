@@ -149,6 +149,7 @@ function SearchPanel({
             onClear={onClearOrigin}
             onLocate={onLocateOrigin}
             locating={locatingOrigin}
+            error={originLocateError}
           />
           <div className="divider-line" />
           <PlaceInput
@@ -160,12 +161,6 @@ function SearchPanel({
             onClear={onClearDest}
           />
         </div>
-
-        {originLocateError ? (
-          <p className="map-tip map-tip--error" role="status">
-            {originLocateError}
-          </p>
-        ) : null}
 
         <div className="radius-section">
           <div className="radius-options">
@@ -305,6 +300,7 @@ function SearchPanel({
               value={saveName}
               maxLength={MAX_NAME_LENGTH}
               placeholder="Ej: Casa → Trabajo"
+              enterKeyHint="done"
               onChange={(e) => setSaveName(e.target.value)}
               onKeyDown={handleSaveKeyDown}
               autoFocus

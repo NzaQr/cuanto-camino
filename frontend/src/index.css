@@ -1,4 +1,25 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap");
+/* The web fonts load from index.html with display=swap. Until they arrive,
+   Arial is drawn at the metrics of each web font, so the swap changes the
+   letterforms but not line widths or heights. Values are from the fonts'
+   own metrics (Capsize): size-adjust = avg char width ratio, the overrides
+   = ascent / descent / line gap divided by that ratio. */
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 102.74%;
+  ascent-override: 94.42%;
+  descent-override: 24.33%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 105.43%;
+  ascent-override: 88.21%;
+  descent-override: 25.61%;
+  line-gap-override: 0%;
+}
 
 *,
 *::before,
@@ -10,8 +31,8 @@
 
 :root {
   /* Type: a grotesque with character for titles and labels, a neutral sans for body text. */
-  --font-display: "Bricolage Grotesque", "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-body: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Instrument Sans", "Instrument Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --color-ink: #171717;
   --color-ink-secondary: #525252;
@@ -114,7 +135,9 @@
   --bs-overlay-background: rgba(23, 23, 23, 0.35);
   --bs-overlay-blur: 4px;
 
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  /* Strong ease-out: full speed at once, long settle. The old
+     cubic-bezier(0.2, 0, 0, 1) began at zero speed, an ease-in start. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --transition-fast: 150ms var(--ease-out);
   --transition-med: 280ms var(--ease-sheet);
@@ -139,6 +162,19 @@ html {
   height: 100%;
   height: 100dvh;
   overflow: hidden;
+  /* iOS and Android paint a grey/blue box over anything tapped. Each control
+     has its own :active state instead. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when a phone turns to landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* An app, not a document: no pull-to-refresh and no whole-page rubber band.
+   The scrollers inside (sheet, panel, deck) use `contain`. */
+html,
+body {
+  overscroll-behavior: none;
 }
 
 body,
@@ -149,15 +185,36 @@ body,
   background: var(--color-paper);
 }
 
+/* Controls: a tap fires at once (no double-tap-zoom wait), and a long press
+   does not select the label or open the callout. Content text stays
+   selectable: addresses, stop names and errors are things people copy. */
+button,
+a,
+label,
+[role="button"],
+[role="tab"],
+[role="option"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+[role="tab"],
+[role="option"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 button {
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
   border: none;
-  /* iOS paints a grey overlay on tap. Desktop shows none, so mobile shows none. */
-  -webkit-tap-highlight-color: transparent;
   border-radius: var(--radius-sm);
-  transition-property: background, color, box-shadow, transform, opacity;
+  /* No box-shadow here: the focus ring is a box-shadow, and a ring that
+     fades in on Tab is motion on a keyboard action. Hover shadows snap. */
+  transition-property: background, color, transform, opacity;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
 }
@@ -198,7 +255,7 @@ input[type="range"] {
 }
 
 .leaflet-right {
-  right: 12px;
+  right: calc(12px + env(safe-area-inset-right, 0px));
 }
 
 .leaflet-control-zoom {
@@ -216,7 +273,13 @@ input[type="range"] {
   background: var(--color-surface-elevated) !important;
 }
 
-.leaflet-control-zoom a:hover {
+@media (hover: hover) and (pointer: fine) {
+  .leaflet-control-zoom a:hover {
+    background: var(--color-surface-2) !important;
+  }
+}
+
+.leaflet-control-zoom a:active {
   background: var(--color-surface-2) !important;
 }
 
@@ -246,12 +309,23 @@ input[type="range"] {
   }
 }
 
+/* Reduced motion: fewer and gentler, not none. Each component drops its own
+   movement (slides, travel, pulses) and keeps fades and colour. Spinners keep
+   turning: a frozen spinner says nothing is loading. The sheet appears and
+   goes without the slide; dialog-panel has its own timer, so it still
+   settles. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  :root {
+    --bs-transition-duration: 0.01ms;
+  }
+
+  button:active {
+    transform: none !important;
   }
 }

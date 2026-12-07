@@ -18,7 +18,7 @@
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.08),
     0 0 0 1px var(--color-border-light);
-  transition: transform 320ms cubic-bezier(0.2, 0, 0, 1);
+  transition: transform 240ms var(--ease-out);
 }
 
 .panel-tabs[data-active='saved'] .panel-tabs-pill {
@@ -39,8 +39,10 @@
   font-size: 14px;
 }
 
-.panel-tab:hover {
-  color: var(--color-ink-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .panel-tab:hover {
+    color: var(--color-ink-secondary);
+  }
 }
 
 .panel-tab[aria-selected='true'] {
@@ -70,8 +72,8 @@
    never overlap. The new view waits for it, then fades and settles in. */
 .panel-view {
   transition:
-    opacity 210ms cubic-bezier(0.2, 0, 0, 1) 90ms,
-    transform 320ms cubic-bezier(0.2, 0, 0, 1) 40ms,
+    opacity 200ms var(--ease-out) 80ms,
+    transform 260ms var(--ease-out) 40ms,
     visibility 0s;
 }
 
@@ -81,9 +83,11 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  /* Exits are ease-out too: an ease-in exit holds the old view on screen
+     for its slow start, the moment the user is watching. */
   transition:
-    opacity 90ms cubic-bezier(0.4, 0, 1, 1),
-    transform 200ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 80ms var(--ease-out),
+    transform 200ms var(--ease-out),
     visibility 0s 200ms;
 }
 
@@ -96,13 +100,25 @@
   transform: translateX(16px);
 }
 
+/* Switched with the arrow keys: no motion, see PanelTabs.tsx. */
+.panel-tabs-root[data-instant] .panel-tabs-pill,
+.panel-tabs-root[data-instant] .panel-tab,
+.panel-tabs-root[data-instant] .panel-view {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Crossfade only: the views do not slide. */
   .panel-view,
   .panel-view.is-off {
     transform: none;
-    transition-duration: 0s;
   }
   .panel-tabs-pill {
     transition: none;
   }
+}
+
+/* Touch has no hover: the label darkens while pressed. */
+.panel-tab:active {
+  color: var(--color-ink-secondary);
 }

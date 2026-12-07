@@ -1,6 +1,7 @@
 import React from 'react';
 import { Marker, Circle, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { prefersReducedMotion } from '../motion.ts';
 import { loadShowLocation, persistShowLocation } from '../storage/userLocation.ts';
 import { BUS_ICON_ANCHOR, BUS_ICON_SIZE, renderBusModel } from './markers/busModel.ts';
 
@@ -20,6 +21,13 @@ export interface UserPosition {
 }
 
 const LOCATE_ZOOM = 16;
+
+/** Centres the map on a point. Under reduced motion it jumps, with no fly. */
+function flyOrJump(map: L.Map, p: { lat: number; lng: number }) {
+  const zoom = Math.max(map.getZoom(), LOCATE_ZOOM);
+  if (prefersReducedMotion()) map.setView([p.lat, p.lng], zoom, { animate: false });
+  else map.flyTo([p.lat, p.lng], zoom, { duration: 0.8 });
+}
 const ERROR_TTL_MS = 4000;
 /** Below this the accuracy ring is smaller than the dot; do not draw it. */
 const MIN_RING_METERS = 25;
@@ -162,9 +170,7 @@ export function useUserLocation() {
         setError(null);
         if (flyOnFix.current) {
           flyOnFix.current = false;
-          map.flyTo([next.lat, next.lng], Math.max(map.getZoom(), LOCATE_ZOOM), {
-            duration: 0.8,
-          });
+          flyOrJump(map, next);
         }
       },
       (err) => {
@@ -192,9 +198,7 @@ export function useUserLocation() {
     if (status === 'on' && position) {
       const inView = map.getBounds().contains([position.lat, position.lng]);
       if (!inView) {
-        map.flyTo([position.lat, position.lng], Math.max(map.getZoom(), LOCATE_ZOOM), {
-          duration: 0.8,
-        });
+        flyOrJump(map, position);
         return;
       }
       setStatus('off');

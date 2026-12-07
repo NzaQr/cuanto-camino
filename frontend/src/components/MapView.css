@@ -24,8 +24,10 @@
     transform 120ms var(--ease-out);
 }
 
-.map-ctl-btn:hover {
-  background: var(--color-surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .map-ctl-btn:hover {
+    background: var(--color-surface-2);
+  }
 }
 
 .map-ctl-btn:active {
@@ -51,8 +53,10 @@
   color: var(--color-ink-secondary);
 }
 
-.map-ctl-btn--reset:hover {
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .map-ctl-btn--reset:hover {
+    color: var(--color-ink);
+  }
 }
 
 .map-ctl-msg {
@@ -118,9 +122,10 @@
   }
 }
 
+/* Reduced motion: the pulse grows, so it goes. The busy blink is opacity
+   only and says "locating", like a spinner, so it stays. */
 @media (prefers-reduced-motion: reduce) {
-  .user-dot-pulse,
-  .map-ctl-btn.is-busy {
+  .user-dot-pulse {
     animation: none;
   }
 }

@@ -28,18 +28,6 @@
   margin: 0 12px;
 }
 
-.map-tip {
-  font-size: 12px;
-  color: var(--color-ink-muted);
-  margin: -4px 0 0;
-  line-height: 1.4;
-  text-wrap: pretty;
-}
-
-.map-tip--error {
-  color: var(--color-danger);
-}
-
 .radius-section {
   display: flex;
   flex-direction: column;
@@ -191,12 +179,14 @@
     0 4px 12px rgba(47, 74, 99, 0.28);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-action-hover);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.12) inset,
-    0 2px 4px rgba(28, 25, 22, 0.12),
-    0 6px 16px rgba(47, 74, 99, 0.32);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-action-hover);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.12) inset,
+      0 2px 4px rgba(28, 25, 22, 0.12),
+      0 6px 16px rgba(47, 74, 99, 0.32);
+  }
 }
 
 .btn-primary:active:not(:disabled) {
@@ -215,9 +205,11 @@
   box-shadow: var(--shadow-sm);
 }
 
-.btn-ghost:hover {
-  background: var(--color-surface-2);
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover {
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+  }
 }
 
 .btn-ghost:active {
@@ -374,7 +366,7 @@
   letter-spacing: -0.01em;
   color: var(--color-warning-dark);
   cursor: pointer;
-  transition-property: transform, box-shadow, background;
+  transition-property: transform, background;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
   width: 100%;
@@ -395,16 +387,18 @@
   min-height: var(--hit-min);
 }
 
-.suggestion-btn:hover {
-  background: linear-gradient(
-    135deg,
-    rgba(194, 65, 12, 0.12) 0%,
-    rgba(194, 65, 12, 0.2) 100%
-  );
-  box-shadow:
-    0px 0px 0px 1px rgba(194, 65, 12, 0.25),
-    0px 2px 4px -1px rgba(194, 65, 12, 0.15),
-    0px 4px 8px 0px rgba(194, 65, 12, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .suggestion-btn:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(194, 65, 12, 0.12) 0%,
+      rgba(194, 65, 12, 0.2) 100%
+    );
+    box-shadow:
+      0px 0px 0px 1px rgba(194, 65, 12, 0.25),
+      0px 2px 4px -1px rgba(194, 65, 12, 0.15),
+      0px 4px 8px 0px rgba(194, 65, 12, 0.08);
+  }
 }
 
 .suggestion-btn:active {
@@ -422,8 +416,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .feedback {
-    animation: none;
+  .feedback,
+  .save-form {
+    animation-name: fade-in;
   }
 }
 
@@ -441,9 +436,11 @@
   box-shadow: var(--shadow-sm);
 }
 
-.btn-icon:hover:not(:disabled) {
-  background: var(--color-surface-2);
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .btn-icon:hover:not(:disabled) {
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+  }
 }
 
 .btn-icon:active:not(:disabled) {
@@ -520,8 +517,10 @@
   white-space: nowrap;
 }
 
-.save-form-btn:hover:not(:disabled) {
-  background: var(--color-action-hover);
+@media (hover: hover) and (pointer: fine) {
+  .save-form-btn:hover:not(:disabled) {
+    background: var(--color-action-hover);
+  }
 }
 
 .save-form-btn:active:not(:disabled) {
@@ -537,4 +536,8 @@
   .btn-icon {
     padding: 0 10px;
   }
+}
+
+.unit-option:active {
+  transform: scale(0.94);
 }

@@ -1,17 +1,27 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import type { BottomSheet } from '@magic-spells/bottom-sheet';
 import type { DialogPanel } from '@magic-spells/dialog-panel';
 import PanelBrand from './PanelBrand.tsx';
 import { SHEET_MAX_WIDTH } from '../hooks/useMediaQuery.ts';
+import { prefersReducedMotion } from '../motion.ts';
 import './MobileSheet.css';
 
 /** Upward travel on the closed bar, in px, that opens the sheet. */
 const DRAG_OPEN_PX = 24;
+/** Same curve and length as the sheet's own slide (--bs-transition-*). */
+const GROW_MS = 320;
+const EASE_DRAWER = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
 type InputModality = 'pointer' | 'keyboard';
 
 interface MobileSheetProps {
   open: boolean;
+  /**
+   * Hold the sheet at its full height. Set from the moment a search starts
+   * until its answer is cleared: the answer arrives a second after the tap,
+   * and a sheet that grew with its content would jump up under the finger.
+   */
+  expanded?: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }
@@ -46,13 +56,14 @@ interface MobileSheetProps {
  * visibly trails the header. `data-animating` on the panel turns the scroller
  * into a plain box for the duration of the show/hide transitions only.
  */
-function MobileSheet({ open, onOpenChange, children }: MobileSheetProps) {
+function MobileSheet({ open, expanded = false, onOpenChange, children }: MobileSheetProps) {
   const panelRef = useRef<DialogPanel>(null);
   const sheetRef = useRef<BottomSheet>(null);
   const contentRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dragStartY = useRef<number | null>(null);
   const lastInput = useRef<InputModality>('pointer');
+  const lastHeight = useRef<number | null>(null);
 
   const openRef = useRef(open);
   openRef.current = open;
@@ -106,6 +117,36 @@ function MobileSheet({ open, onOpenChange, children }: MobileSheetProps) {
     };
   }, []);
 
+  // Keep the open sheet's last settled height, as PanelTabs does for its stage.
+  useLayoutEffect(() => {
+    const dialog = panelRef.current?.querySelector('dialog');
+    if (!dialog) return;
+    const ro = new ResizeObserver(() => {
+      if (!dialog.getAnimations().some((a) => a.id === 'sheet-grow')) lastHeight.current = dialog.offsetHeight;
+    });
+    ro.observe(dialog);
+    return () => ro.disconnect();
+  }, []);
+
+  // `expanded` sets the full height at the tap. Without this the sheet is
+  // taller in the next frame; with it, it grows on the sheet's own curve.
+  // Only while the sheet rests open: the slide in or out owns the motion.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const dialog = panel?.querySelector('dialog');
+    const from = lastHeight.current;
+    if (!panel || !dialog || from === null) return;
+    const to = dialog.offsetHeight;
+    lastHeight.current = to;
+    if (from === to || !to || panel.getAttribute('state') !== 'shown' || prefersReducedMotion()) return;
+    dialog.getAnimations().forEach((a) => a.id === 'sheet-grow' && a.cancel());
+    dialog.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      id: 'sheet-grow',
+      duration: GROW_MS,
+      easing: EASE_DRAWER,
+    });
+  }, [expanded]);
+
   // React state → sheet. Declared after the listener effect: effects run in
   // order, and the first show() emits beforeShow synchronously.
   useEffect(() => {
@@ -152,7 +193,7 @@ function MobileSheet({ open, onOpenChange, children }: MobileSheetProps) {
         <PanelBrand />
       </button>
 
-      <dialog-panel ref={panelRef} class="sheet-panel">
+      <dialog-panel ref={panelRef} class="sheet-panel" data-expanded={expanded ? '' : undefined}>
         <dialog aria-labelledby="sheet-title">
           <bottom-sheet
             ref={sheetRef}

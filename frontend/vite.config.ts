@@ -27,8 +27,10 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
+        // Splash screen in the brand colour; status bar in the colour of the
+        // page top (the light map), so the bar does not read as a dark band.
         background_color: '#171717',
-        theme_color: '#171717',
+        theme_color: '#f4f4f5',
         lang: 'es-AR',
         categories: ['travel', 'navigation', 'utilities'],
         icons: [

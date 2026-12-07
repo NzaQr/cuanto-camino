@@ -67,11 +67,21 @@ export function flySavedSearch(search: SavedSearch, from: DOMRect, label: HTMLEl
 function RouteSketch({ search }: { search: SavedSearch }) {
   const dx = search.destination.lng - search.origin.lng;
   const dy = -(search.destination.lat - search.origin.lat);
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len;
-  const uy = dy / len;
+  const len = Math.hypot(dx, dy);
   const cx = 120;
   const cy = 40;
+  if (len < 1e-6) {
+    // Origin and destination are the same point: no direction to draw.
+    // Both dots side by side, so the origin does not hide under the destination.
+    return (
+      <svg className="saved-sketch" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx={cx - 9} cy={cy} r="6" className="saved-sketch-dot origin" />
+        <circle cx={cx + 9} cy={cy} r="6" className="saved-sketch-dot dest" />
+      </svg>
+    );
+  }
+  const ux = dx / len;
+  const uy = dy / len;
   const r = Math.min(88 / Math.max(Math.abs(ux), 0.01), 24 / Math.max(Math.abs(uy), 0.01), 90);
   const a = { x: cx - ux * r, y: cy - uy * r };
   const b = { x: cx + ux * r, y: cy + uy * r };
@@ -140,6 +150,7 @@ function SavedCard({ search, isActive, onLoad, onRename, onRemove }: SavedCardPr
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={handleEditKey}
               aria-label="Nuevo nombre"
+              enterKeyHint="done"
               autoFocus
             />
             <button
@@ -191,25 +202,30 @@ function SavedCard({ search, isActive, onLoad, onRename, onRemove }: SavedCardPr
             strokeWidth={1.75}
           />
         </button>
+        {/* The trash button keeps its slot. The confirm button lies over the
+            row from the right, so neither showing it nor its timeout moves
+            the other buttons. */}
+        <button
+          type="button"
+          className="saved-icon-btn danger"
+          onClick={() => setConfirming(true)}
+          aria-label={`Borrar ${search.name}`}
+          tabIndex={confirming ? -1 : undefined}
+          aria-hidden={confirming || undefined}
+        >
+          <HugeiconsIcon icon={Delete02Icon} size={15} color="currentColor" strokeWidth={1.75} />
+        </button>
         {confirming ? (
           <button
             type="button"
             className="saved-confirm-delete"
             onClick={() => onRemove(search.id)}
             aria-label={`Confirmar borrar ${search.name}`}
+            autoFocus
           >
             ¿Borrar?
           </button>
-        ) : (
-          <button
-            type="button"
-            className="saved-icon-btn danger"
-            onClick={() => setConfirming(true)}
-            aria-label={`Borrar ${search.name}`}
-          >
-            <HugeiconsIcon icon={Delete02Icon} size={15} color="currentColor" strokeWidth={1.75} />
-          </button>
-        )}
+        ) : null}
       </div>
     </li>
   );
@@ -310,7 +326,8 @@ function useDeck(deckRef: React.RefObject<HTMLUListElement | null>, itemCount: n
     const from = el.scrollLeft;
     const distance = Math.abs(to - from);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reduce ? 0 : Math.min(420, Math.max(200, distance * 0.9));
+    // A response to a press or a release: under 300ms, longer for longer trips.
+    const duration = reduce ? 0 : Math.min(300, Math.max(180, distance * 0.7));
     const start = performance.now();
     const tick = (now: number) => {
       const t = duration ? Math.min(1, (now - start) / duration) : 1;

@@ -12,6 +12,8 @@
   color: var(--color-ink-secondary);
   line-height: 1.45;
   text-wrap: pretty;
+  /* The no-match message quotes the query, which can be one long token. */
+  overflow-wrap: anywhere;
 }
 
 .saved-search {
@@ -25,7 +27,7 @@
   background: var(--color-surface-elevated);
   box-shadow: 0 0 0 1px var(--color-border);
   color: var(--color-ink-muted);
-  transition: box-shadow var(--transition-fast);
+  /* No transition: this ring is focus, and focus rings snap. */
 }
 
 .saved-search:focus-within {
@@ -59,9 +61,11 @@
   color: var(--color-ink-muted);
 }
 
-.saved-search-clear:hover {
-  background: var(--color-surface-2);
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .saved-search-clear:hover {
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+  }
 }
 
 /* ---- Deck ----
@@ -271,6 +275,7 @@
 
 /* Row 5: always at the bottom of the card */
 .saved-actions {
+  position: relative;
   display: flex;
   align-items: end;
   gap: 6px;
@@ -287,8 +292,10 @@
   font-weight: 600;
 }
 
-.saved-load:hover {
-  background: var(--color-action-hover);
+@media (hover: hover) and (pointer: fine) {
+  .saved-load:hover {
+    background: var(--color-action-hover);
+  }
 }
 
 .saved-load:focus-visible,
@@ -311,14 +318,18 @@
   color: var(--color-ink-secondary);
 }
 
-.saved-icon-btn:hover {
-  background: var(--color-primary-light);
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .saved-icon-btn:hover {
+    background: var(--color-primary-light);
+    color: var(--color-ink);
+  }
 }
 
-.saved-icon-btn.danger:hover {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+@media (hover: hover) and (pointer: fine) {
+  .saved-icon-btn.danger:hover {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
 }
 
 .saved-icon-btn.confirm {
@@ -327,6 +338,11 @@
 }
 
 .saved-confirm-delete {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  /* Exactly over the rename and trash buttons (38 + 6 + 38). */
+  width: 82px;
   height: 38px;
   padding: 0 10px;
   flex-shrink: 0;
@@ -338,8 +354,10 @@
   white-space: nowrap;
 }
 
-.saved-confirm-delete:hover {
-  background: #b91c1c;
+@media (hover: hover) and (pointer: fine) {
+  .saved-confirm-delete:hover {
+    background: #b91c1c;
+  }
 }
 
 /* ---- Arrows and progress ---- */
@@ -362,8 +380,10 @@
   color: var(--color-ink);
 }
 
-.saved-nav-btn:hover:not(:disabled) {
-  background: var(--color-surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .saved-nav-btn:hover:not(:disabled) {
+    background: var(--color-surface-2);
+  }
 }
 
 .saved-track {
@@ -420,4 +440,20 @@
 
 .saved-ghost-route .saved-dot.dest {
   margin-left: 4px;
+}
+
+/* ---- Press feedback (touch has no hover) ---- */
+.saved-load:active,
+.saved-icon-btn:active,
+.saved-confirm-delete:active,
+.saved-search-clear:active {
+  transform: scale(0.96);
+}
+
+.saved-nav-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.saved-icon-btn:not(.confirm):active {
+  background: var(--color-primary-light);
 }

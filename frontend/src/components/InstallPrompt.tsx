@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Download04Icon, Cancel01Icon, SmartPhone01Icon } from '@hugeicons/core-free-icons';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.ts';
@@ -14,11 +14,29 @@ function readDismissed(): boolean {
   }
 }
 
-function InstallPrompt() {
+interface InstallPromptProps {
+  /**
+   * True while the prompt sits in a container that grows from the bottom
+   * up, i.e. the open mobile sheet. Chrome's `beforeinstallprompt` arrives
+   * some seconds after load; showing the prompt then would push the whole
+   * sheet up under the user's finger. While held, a prompt that becomes
+   * available waits for the next time the sheet opens. Hiding (dismiss,
+   * install) is always immediate: the user asked for it.
+   */
+  hold?: boolean;
+}
+
+function InstallPrompt({ hold = false }: InstallPromptProps) {
   const { mode, install } = useInstallPrompt();
   const [dismissed, setDismissed] = useState(readDismissed);
+  const available = mode !== 'none' && !dismissed;
+  const [shown, setShown] = useState(available);
 
-  if (mode === 'none' || dismissed) return null;
+  useEffect(() => {
+    if (!available || !hold) setShown(available);
+  }, [available, hold]);
+
+  if (!available || !shown) return null;
 
   function dismiss() {
     setDismissed(true);

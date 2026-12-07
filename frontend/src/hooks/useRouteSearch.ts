@@ -1,5 +1,6 @@
 import useSWRMutation from 'swr/mutation';
 import { fetchRoutes } from '../api/transport.ts';
+import { devFixture } from '../dev/fixtures.ts';
 import type {
   FoundRoute,
   RouteSearchParams,
@@ -39,6 +40,22 @@ export function useRouteSearch(): UseRouteSearchReturn {
     // Errors surface through `error`; callers never need to catch the trigger promise.
     throwOnError: false,
   });
+
+  const fixture = import.meta.env.DEV ? devFixture() : null;
+  if (fixture) {
+    return {
+      search: async () => undefined,
+      routes: fixture.routes,
+      originStops: [],
+      destStops: [],
+      originArea: null,
+      destArea: null,
+      suggestion: fixture.suggestion,
+      loading: false,
+      error: null,
+      reset: () => {},
+    };
+  }
 
   const routes = data?.data?.routes ?? null;
   const originStops = data?.data?.originStops ?? [];

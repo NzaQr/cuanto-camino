@@ -41,6 +41,14 @@
   font-size: 12px;
   font-weight: 650;
   color: var(--color-ink-secondary);
+  /* One line always: an error message in this slot must not add a line. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.place-label.is-error {
+  color: var(--color-danger);
 }
 
 .place-input-field {
@@ -101,9 +109,11 @@
   inset: -11px;
 }
 
-.place-clear-btn:hover {
-  background: var(--color-ink-muted);
-  color: white;
+@media (hover: hover) and (pointer: fine) {
+  .place-clear-btn:hover {
+    background: var(--color-ink-muted);
+    color: white;
+  }
 }
 
 .place-clear-btn:active {
@@ -135,8 +145,10 @@
   inset: -8px;
 }
 
-.place-locate-btn:hover:not(:disabled) {
-  background: var(--color-primary-light);
+@media (hover: hover) and (pointer: fine) {
+  .place-locate-btn:hover:not(:disabled) {
+    background: var(--color-primary-light);
+  }
 }
 
 .place-locate-btn:active:not(:disabled) {
@@ -202,14 +214,18 @@
   padding: 10px 12px;
   cursor: pointer;
   min-height: 40px;
-  transition-property: background;
-  transition-duration: 120ms;
-  transition-timing-function: var(--ease-out);
+  /* No transition: the arrow keys move this highlight, and keyboard list
+     navigation must be instant. */
 }
 
-.place-suggestion:hover,
 .place-suggestion.active {
   background: var(--color-primary-light);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place-suggestion:hover {
+    background: var(--color-primary-light);
+  }
 }
 
 .suggestion-icon {
@@ -243,4 +259,9 @@
   .suggestion-text {
     font-size: 15px;
   }
+}
+
+/* Touch has no hover: the option fills while the finger is on it. */
+.place-suggestion:active {
+  background: var(--color-primary-light);
 }

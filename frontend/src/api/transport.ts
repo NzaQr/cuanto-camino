@@ -9,14 +9,26 @@ export async function fetchRoutes({
   originBudget,
   destBudget,
 }: RouteSearchParams): Promise<{ data: RouteSearchResult }> {
-  const res = await fetch(`${API_BASE}/api/routes`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ origin, destination, unit, originBudget, destBudget }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/routes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin, destination, unit, originBudget, destBudget }),
+    });
+  } catch {
+    // The browser's own text ("Failed to fetch", "Load failed") is English
+    // and differs per browser. The user sees one Spanish sentence instead.
+    throw new Error('Sin conexión con el servidor. Revisá tu conexión y probá de nuevo.');
+  }
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string };
-    throw new Error(err.error || `HTTP ${res.status}`);
+    // The backend answers in English ("Failed to find routes") or with a
+    // bare status. Neither is for the user.
+    throw new Error(
+      res.status === 400
+        ? 'Faltan el origen o el destino.'
+        : 'No se pudieron buscar las líneas. Probá de nuevo en un momento.',
+    );
   }
   return res.json() as Promise<{ data: RouteSearchResult }>;
 }

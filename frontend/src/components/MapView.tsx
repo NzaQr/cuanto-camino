@@ -15,6 +15,8 @@ import {
 import L from "leaflet";
 import type { LatLng, FoundRoute, WalkArea, WalkUnit } from "../types.ts";
 import { formatWalk, estimatedRadiusMeters } from "../walk.ts";
+import { prefersReducedMotion } from "../motion.ts";
+import { routeKey, routeLabel } from "../route.ts";
 import MapControls from "./MapControls.tsx";
 import { useUserLocation, UserLocationLayer } from "./UserLocation.tsx";
 import "./MapView.css";
@@ -236,6 +238,7 @@ function FitBounds({ origin, destination, selectedRoute }: FitBoundsProps) {
         {
           padding: [48, 72],
           maxZoom: 17,
+          animate: !prefersReducedMotion(),
         },
       );
       // fitBounds can leave SVG overlays one frame stale on first pairing
@@ -243,12 +246,13 @@ function FitBounds({ origin, destination, selectedRoute }: FitBoundsProps) {
     } else if (origin && isHiddenOnMap(map, origin)) {
       // Origin from an address or "use my location" can be off screen
       // or under the panel.
-      map.flyTo([origin.lat, origin.lng], Math.max(map.getZoom(), 15), {
-        duration: 0.8,
-      });
+      const zoom = Math.max(map.getZoom(), 15);
+      // Reduced motion: jump there. A fly is a zoom-out, pan and zoom-in.
+      if (prefersReducedMotion()) map.setView([origin.lat, origin.lng], zoom, { animate: false });
+      else map.flyTo([origin.lat, origin.lng], zoom, { duration: 0.8 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedRoute?.line, origin, destination]);
+  }, [selectedRoute, origin, destination]);
 
   return null;
 }
@@ -260,13 +264,13 @@ interface RoutePolylinesProps {
 
 function RoutePolylines({ routes, selectedLine }: RoutePolylinesProps) {
   const selected = selectedLine
-    ? routes.find((r) => r.line === selectedLine)
+    ? routes.find((r) => routeKey(r) === selectedLine)
     : null;
   if (!selected || selected.shape.length === 0) return null;
   return (
     <Pane name="route" style={{ zIndex: 390, mixBlendMode: "multiply" }}>
       <Polyline
-        key={selected.line}
+        key={selectedLine}
         positions={selected.shape}
         interactive={false}
         pathOptions={{ color: ROUTE_COLOR, weight: 6, opacity: 0.85 }}
@@ -307,7 +311,7 @@ function MapView({
   const pointsLocked = Boolean(origin && destination);
   const hasRoutes = routes && routes.length > 0;
   const selectedRoute = hasRoutes
-    ? (routes.find((r) => r.line === selectedLine) ?? null)
+    ? (routes.find((r) => routeKey(r) === selectedLine) ?? null)
     : null;
 
   const foundBoardStops = hasRoutes
@@ -405,7 +409,7 @@ function MapView({
           }}
         >
           <Popup>
-            {s.name}
+            {s.name.trim() || 'Parada sin nombre'}
             <br />
             <small>Subida | a {formatWalk(s)} del origen</small>
           </Popup>
@@ -425,7 +429,7 @@ function MapView({
           }}
         >
           <Popup>
-            {s.name}
+            {s.name.trim() || 'Parada sin nombre'}
             <br />
             <small>Bajada | a {formatWalk(s)} del destino</small>
           </Popup>
@@ -445,9 +449,9 @@ function MapView({
             }}
           >
             <Popup>
-              <strong>Subida | Línea {selectedRoute.line}</strong>
+              <strong>Subida | {routeLabel(selectedRoute)}</strong>
               <br />
-              {selectedRoute.boardStop.name}
+              {selectedRoute.boardStop.name.trim() || 'Parada sin nombre'}
               <br />
               <small>
                 A {formatWalk(selectedRoute.boardStop)} de tu origen
@@ -468,9 +472,9 @@ function MapView({
             }}
           >
             <Popup>
-              <strong>Bajada | Línea {selectedRoute.line}</strong>
+              <strong>Bajada | {routeLabel(selectedRoute)}</strong>
               <br />
-              {selectedRoute.alightStop.name}
+              {selectedRoute.alightStop.name.trim() || 'Parada sin nombre'}
               <br />
               <small>
                 A {formatWalk(selectedRoute.alightStop)} de tu destino

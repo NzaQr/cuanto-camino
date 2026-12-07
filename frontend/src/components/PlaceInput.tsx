@@ -189,6 +189,11 @@ interface PlaceInputProps {
   /** When given, a button sets this point to the device position. */
   onLocate?: () => void;
   locating?: boolean;
+  /**
+   * Short message shown in place of the label, e.g. a failed locate. It
+   * takes the label's line, so it moves nothing when it comes or goes.
+   */
+  error?: string | null;
 }
 
 function PlaceInput({
@@ -200,6 +205,7 @@ function PlaceInput({
   onClear,
   onLocate,
   locating = false,
+  error = null,
 }: PlaceInputProps) {
   const id = useId();
   const listboxId = `${id}-listbox`;
@@ -307,20 +313,29 @@ function PlaceInput({
       <div className={`place-input-row ${hasValue ? 'has-value' : ''}`}>
         <div className="place-dot" style={{ background: color }} />
         <div className="place-input-inner">
-          <span className="place-label">{label}</span>
+          {error ? (
+            <span className="place-label is-error" role="status" title={error}>
+              {error}
+            </span>
+          ) : (
+            <span className="place-label">{label}</span>
+          )}
           <div className="place-input-field">
             <input
               ref={inputRef}
               id={id}
               type="text"
               className="place-text-input"
+              aria-label={label}
               value={query}
               onChange={handleChange}
               onFocus={() => dispatch({ type: 'OPEN_DROPDOWN' })}
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
               autoComplete="off"
+              autoCorrect="off"
               spellCheck={false}
+              enterKeyHint="search"
               role="combobox"
               aria-expanded={showDropdown}
               aria-haspopup="listbox"

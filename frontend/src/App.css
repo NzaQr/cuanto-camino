@@ -2,8 +2,9 @@
   position: relative;
   width: 100vw;
   height: 100vh;
+  /* The visible area, so nothing pinned to the bottom sits under the
+     browser bar or, on Android, under the keyboard. */
   height: 100dvh;
-  height: 100svh;
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -17,10 +18,12 @@
 /* Desktop floating card | on mobile the panel lives in <MobileSheet> */
 .panel-container {
   position: absolute;
-  top: var(--space-md);
-  left: var(--space-md);
+  /* A phone in landscape is wider than the sheet breakpoint and gets this
+     card. Keep it clear of the notch on the left. */
+  top: calc(var(--space-md) + var(--safe-top));
+  left: calc(var(--space-md) + env(safe-area-inset-left, 0px));
   width: var(--panel-width);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -30,6 +33,10 @@
   box-shadow: var(--shadow-panel);
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
+  /* Results make the panel scroll. A classic scrollbar (Windows, or macOS
+     set to always show them) would then take width from the content and
+     reflow every line. The gutter is reserved from the start. */
+  scrollbar-gutter: stable;
 }
 
 .panel-container::-webkit-scrollbar {
@@ -41,25 +48,30 @@
   border-radius: 2px;
 }
 
+/* Centred in the map area to the right of the desktop panel, so it never
+   covers the panel on a narrow or short window. It wraps instead of cutting
+   the sentence. */
 .map-hint {
+  --map-left: calc(var(--space-md) + var(--panel-width));
   position: absolute;
   bottom: var(--space-lg);
-  left: 50%;
+  left: calc(var(--map-left) + (100% - var(--map-left)) / 2);
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - var(--map-left) - 2 * var(--space-lg));
   background: rgba(23, 23, 23, 0.82);
   color: white;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-lg);
   font-size: 13px;
   font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
   z-index: var(--z-hint);
   pointer-events: none;
   box-shadow: var(--shadow-sm);
-  white-space: nowrap;
   letter-spacing: 0.01em;
-  max-width: calc(100vw - 48px);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .map-hint strong {
@@ -74,5 +86,25 @@
   .leaflet-top.leaflet-right {
     top: calc(10px + var(--safe-top));
     right: 10px;
+  }
+}
+
+/* Installed on iOS the status bar is black-translucent: white text drawn
+   over the page. The page top is a light map, so the clock and battery
+   need a dark backing to stay readable. Zero tall where there is no inset
+   (every browser tab, and phones without a notch in the browser). */
+.status-scrim {
+  position: fixed;
+  inset: 0 0 auto 0;
+  /* 0 when there is no inset, e.g. Android, where the bar is outside the page */
+  height: calc(var(--safe-top) * 1.4);
+  background: linear-gradient(180deg, rgba(23, 23, 23, 0.55) 0%, rgba(23, 23, 23, 0) 100%);
+  pointer-events: none;
+  z-index: var(--z-hint);
+}
+
+@media not all and (display-mode: standalone) {
+  .status-scrim {
+    display: none;
   }
 }

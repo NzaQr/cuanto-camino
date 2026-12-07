@@ -58,8 +58,10 @@
   flex-shrink: 0;
 }
 
-.install-btn:hover {
-  background: var(--color-action-hover);
+@media (hover: hover) and (pointer: fine) {
+  .install-btn:hover {
+    background: var(--color-action-hover);
+  }
 }
 
 .install-btn:active {
@@ -85,13 +87,20 @@
   inset: -8px;
 }
 
-.install-dismiss:hover {
-  background: var(--color-surface-elevated);
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .install-dismiss:hover {
+    background: var(--color-surface-elevated);
+    color: var(--color-ink);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .install-prompt {
-    animation: none;
+    animation-name: fade-in;
   }
+}
+
+.install-dismiss:active {
+  background: var(--color-surface-elevated);
+  transform: scale(0.94);
 }
